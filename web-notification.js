@@ -56,18 +56,18 @@
         return initWebNotification(context, factory);
     };
 
-    if ((typeof define === 'function') && define.amd) {
+    if (typeof define === 'function' && define.amd) {
         define(function defineLib() {
             return webNotification;
         });
-    } else if ((typeof module === 'object') && module.exports) {
+    } else if (typeof module === 'object' && module.exports) {
         module.exports = webNotification;
     } else {
         global.webNotification = webNotification;
     }
 
     return webNotification;
-}(this, function initWebNotification(NotificationAPI) {
+})(this, function initWebNotification(NotificationAPI) {
     'use strict';
 
     let tagCounter = 0;
@@ -93,7 +93,6 @@
      */
     webNotification.allowRequest = true; //true to enable automatic requesting of permissions if needed
 
-    /*eslint-disable func-name-matching*/
     Object.defineProperty(webNotification, 'permissionGranted', {
         /**
          * Returns the permission granted value.
@@ -121,7 +120,6 @@
             return permissionGranted;
         }
     });
-    /*eslint-enable func-name-matching*/
 
     /**
      * Empty function.
@@ -166,7 +164,7 @@
      */
     const createAndDisplayNotification = function (title, options, callback) {
         let autoClose = 0;
-        if (options.autoClose && (typeof options.autoClose === 'number')) {
+        if (options.autoClose && typeof options.autoClose === 'number') {
             autoClose = options.autoClose;
         }
 
@@ -202,17 +200,23 @@
             }
             const tag = options.tag;
 
-            serviceWorkerRegistration.showNotification(title, options).then(function onCreate() {
-                serviceWorkerRegistration.getNotifications({
-                    tag
-                }).then(function notificationsFetched(notifications) {
-                    if (notifications && notifications.length) {
-                        onNotification(notifications[0]);
-                    } else {
-                        callback(new Error('Unable to find notification.'));
-                    }
-                }).catch(callback);
-            }).catch(callback);
+            serviceWorkerRegistration
+                .showNotification(title, options)
+                .then(function onCreate() {
+                    serviceWorkerRegistration
+                        .getNotifications({
+                            tag
+                        })
+                        .then(function notificationsFetched(notifications) {
+                            if (notifications && notifications.length) {
+                                onNotification(notifications[0]);
+                            } else {
+                                callback(new Error('Unable to find notification.'));
+                            }
+                        })
+                        .catch(callback);
+                })
+                .catch(callback);
         } else {
             let instance;
             try {
@@ -241,7 +245,7 @@
     const parseInput = function (argumentsArray) {
         //callback is always the last argument
         let callback = noop;
-        if (argumentsArray.length && (typeof argumentsArray[argumentsArray.length - 1] === 'function')) {
+        if (argumentsArray.length && typeof argumentsArray[argumentsArray.length - 1] === 'function') {
             callback = argumentsArray.pop();
         }
 
@@ -383,7 +387,7 @@
         //convert to array to enable modifications
         const argumentsArray = Array.prototype.slice.call(arguments, 0);
 
-        if ((argumentsArray.length >= 1) && (argumentsArray.length <= 3)) {
+        if (argumentsArray.length >= 1 && argumentsArray.length <= 3) {
             const data = parseInput(argumentsArray);
 
             //get values
@@ -402,4 +406,4 @@
     };
 
     return webNotification;
-}));
+});
