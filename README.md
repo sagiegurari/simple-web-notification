@@ -18,9 +18,9 @@
 ## Overview
 The simple-web-notification is a simplified web notifications API with automatic permissions support.
 
-This library requires no external dependencies, however the browser must support the Notification API or have a polyfill available.
+This library requires no runtime dependencies. The browser must support the Notification API or have a polyfill available; notifications require a secure context, and service-worker notifications also require service worker support. Development and npm tooling support Node.js 20.19+, 22.13+, and 24+.
 
-See [W3 Specification](https://dvcs.w3.org/hg/notifications/raw-file/tip/Overview.html) for more information.
+See the [Notifications specification](https://notifications.spec.whatwg.org/) for more information.
 
 ## Demo
 [Live Demo](https://sagiegurari.github.io/simple-web-notification/)
@@ -119,17 +119,11 @@ Run npm install in your project as follows:
 npm install --save simple-web-notification
 ```
 
-Or if you are using bower, you can install it as follows:
-
-```sh
-bower install simple-web-notification --save
-```
-
 <a name="limitations"></a>
 ## Limitations
 The web notifications API is not fully supported in all browsers.
 
-Please see [supported browser versions](http://caniuse.com/#feat=notifications) for more information on the official spec support.
+Please see [supported browser versions](https://caniuse.com/notifications) for more information on the official spec support.
 
 ## API Documentation
 See full docs at: [API Docs](docs/api.md)
@@ -142,6 +136,7 @@ See [contributing guide](.github/CONTRIBUTING.md)
 
 | Date        | Version | Description |
 | ----------- | ------- | ----------- |
+| 2026-12-30  | v3.0.0  | Drop Bower and older Node.js tooling support; modernize browser tests, CI and publishing. |
 | 2020-05-13  | v2.0.1  | Revert bower.json deletion but not use it in CI build |
 | 2020-05-11  | v2.0.0  | Migrate to github actions, upgrade minimal node version and remove bower |
 | 2019-02-08  | v1.0.32 | Maintenance |

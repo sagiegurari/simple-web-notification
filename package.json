@@ -7,13 +7,13 @@
     "email": "sagiegurari@gmail.com"
   },
   "license": "Apache-2.0",
-  "homepage": "http://github.com/sagiegurari/simple-web-notification",
+  "homepage": "https://github.com/sagiegurari/simple-web-notification",
   "repository": {
     "type": "git",
-    "url": "http://github.com/sagiegurari/simple-web-notification.git"
+    "url": "https://github.com/sagiegurari/simple-web-notification.git"
   },
   "bugs": {
-    "url": "http://github.com/sagiegurari/simple-web-notification/issues"
+    "url": "https://github.com/sagiegurari/simple-web-notification/issues"
   },
   "keywords": [
     "web",
@@ -25,30 +25,42 @@
     "example": "example"
   },
   "scripts": {
-    "clean": "rm -Rf ./.nyc_output ./coverage",
-    "format": "js-beautify --config ./.jsbeautifyrc --file ./*.js ./test/**/*.js",
-    "lint-js": "eslint ./*.js ./test/**/*.js",
-    "lint-css": "stylelint --allow-empty-input ./docs/**/*.css",
+    "format": "prettier --write web-notification.js \"test/**/*.js\" \"test/**/*.mjs\"",
+    "lint-js": "eslint web-notification.js \"test/**/*.js\"",
+    "lint-css": "stylelint \"docs/**/*.css\"",
     "lint": "npm run lint-js && npm run lint-css",
-    "jstest": "karma start --single-run",
-    "docs": "jsdoc2md ./web-notification.js > ./docs/api.md",
-    "test": "npm run clean && npm run format && npm run lint && npm run docs && npm run jstest",
-    "postpublish": "git fetch && git pull"
+    "jstest": "node test/run-browser-tests.mjs",
+    "test": "npm run lint && npm run jstest",
+    "format:check": "prettier --check web-notification.js \"test/**/*.js\" \"test/**/*.mjs\"",
+    "prepublishOnly": "npm test"
   },
   "devDependencies": {
-    "chai": "^4",
-    "eslint": "^8",
-    "js-beautify": "^1",
-    "jsdoc-to-markdown": "^8",
-    "karma": "^6",
-    "karma-chrome-launcher": "^3",
-    "karma-coverage": "^2",
-    "karma-mocha": "^2",
-    "karma-sinon-chai": "^2",
-    "mocha": "^10",
-    "sinon": "^15",
-    "sinon-chai": "^3",
-    "stylelint": "^13",
-    "stylelint-config-standard": "^22"
+    "@eslint/js": "^10.0.1",
+    "chai": "^6.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "istanbul-lib-coverage": "^3.2.2",
+    "istanbul-lib-instrument": "^6.0.3",
+    "istanbul-lib-report": "^3.0.1",
+    "istanbul-reports": "^3.2.0",
+    "mocha": "^12.0.3",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0"
+  },
+  "overrides": {
+    "glob": "^15.0.20",
+    "minimatch": "^11.0.31"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
+  },
+  "files": [
+    "web-notification.js"
+  ],
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

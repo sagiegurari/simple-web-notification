@@ -37,6 +37,7 @@ window.Notification = (function Notification() {
             setTimeout(function () {
                 callback(new Error('test'));
             }, 5);
+            return;
         }
 
         if (oncePermission) {
@@ -66,4 +67,4 @@ window.Notification = (function Notification() {
     };
 
     return Lib;
-}());
+})();

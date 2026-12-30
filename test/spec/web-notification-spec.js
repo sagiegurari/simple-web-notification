@@ -49,6 +49,14 @@ describe('simple-web-notification', function () {
             assert.isFunction(global.webNotification.showNotification);
         });
 
+        it('uses the window Notification API as a fallback', function () {
+            const global = {};
+
+            window.webNotification.initWebNotificationFromContext(global);
+
+            assert.strictEqual(global.webNotification.lib, window.Notification);
+        });
+
         it('define', function () {
             const global = {
                 Notification: window.Notification
@@ -148,12 +156,16 @@ describe('simple-web-notification', function () {
                     });
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    icon: 'my-icon.ico'
-                }, function onShow(error, hide) {
-                    validShowValidation(error, hide, done);
-                });
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        icon: 'my-icon.ico'
+                    },
+                    function onShow(error, hide) {
+                        validShowValidation(error, hide, done);
+                    }
+                );
             });
 
             it('auto close', function (done) {
@@ -167,13 +179,17 @@ describe('simple-web-notification', function () {
                     });
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    icon: 'my-icon.ico',
-                    autoClose: 600
-                }, function onShow(error, hide) {
-                    validShowValidation(error, hide, done);
-                });
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        icon: 'my-icon.ico',
+                        autoClose: 600
+                    },
+                    function onShow(error, hide) {
+                        validShowValidation(error, hide, done);
+                    }
+                );
             });
 
             it('no params', function (done) {
@@ -242,11 +258,14 @@ describe('simple-web-notification', function () {
                     });
                 });
 
-                window.webNotification.showNotification({
-                    body: 'no title'
-                }, function onShow(error, hide) {
-                    validShowValidation(error, hide, done);
-                });
+                window.webNotification.showNotification(
+                    {
+                        body: 'no title'
+                    },
+                    function onShow(error, hide) {
+                        validShowValidation(error, hide, done);
+                    }
+                );
             });
 
             it('with no icon', function (done) {
@@ -259,11 +278,15 @@ describe('simple-web-notification', function () {
                     });
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...'
-                }, function onShow(error, hide) {
-                    validShowValidation(error, hide, done);
-                });
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...'
+                    },
+                    function onShow(error, hide) {
+                        validShowValidation(error, hide, done);
+                    }
+                );
             });
 
             it('no options', function (done) {
@@ -310,15 +333,19 @@ describe('simple-web-notification', function () {
                     assert.isFunction(options.onClick);
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    icon: 'my-icon.ico',
-                    onClick() {
-                        done();
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        icon: 'my-icon.ico',
+                        onClick() {
+                            done();
+                        }
+                    },
+                    function onShow(error, hide) {
+                        validShowValidation(error, hide);
                     }
-                }, function onShow(error, hide) {
-                    validShowValidation(error, hide);
-                });
+                );
             });
 
             it('error on new', function (done) {
@@ -328,14 +355,18 @@ describe('simple-web-notification', function () {
                     throw new Error('test');
                 };
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    icon: 'my-icon.ico'
-                }, function onShow(error, hide) {
-                    window.Notification = mockNotification;
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        icon: 'my-icon.ico'
+                    },
+                    function onShow(error, hide) {
+                        window.Notification = mockNotification;
 
-                    errorValidation(error, hide || null, done);
-                });
+                        errorValidation(error, hide || null, done);
+                    }
+                );
             });
 
             it('serviceWorkerRegistration valid', function (done) {
@@ -348,61 +379,65 @@ describe('simple-web-notification', function () {
 
                 let tag;
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    icon: 'my-icon.ico',
-                    serviceWorkerRegistration: {
-                        showNotification(title, options) {
-                            assert.equal(title, 'Example Notification');
-                            assert.equal(options.body, 'Notification Text...');
-                            assert.equal(options.icon, 'my-icon.ico');
-                            assert.isDefined(options.tag);
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        icon: 'my-icon.ico',
+                        serviceWorkerRegistration: {
+                            showNotification(title, options) {
+                                assert.equal(title, 'Example Notification');
+                                assert.equal(options.body, 'Notification Text...');
+                                assert.equal(options.icon, 'my-icon.ico');
+                                assert.isDefined(options.tag);
 
-                            tag = options.tag;
+                                tag = options.tag;
 
-                            return {
-                                then(callback) {
-                                    setTimeout(callback, 10);
+                                return {
+                                    then(callback) {
+                                        setTimeout(callback, 10);
 
-                                    const output = {};
-                                    output.catch = function () {
-                                        return undefined;
-                                    };
+                                        const output = {};
+                                        output.catch = function () {
+                                            return undefined;
+                                        };
 
-                                    return output;
-                                }
-                            };
-                        },
-                        getNotifications(options) {
-                            assert.equal(options.tag, tag);
+                                        return output;
+                                    }
+                                };
+                            },
+                            getNotifications(options) {
+                                assert.equal(options.tag, tag);
 
-                            return {
-                                then(callback) {
-                                    setTimeout(function () {
-                                        callback([
-                                            {
-                                                close() {
-                                                    return undefined;
+                                return {
+                                    then(callback) {
+                                        setTimeout(function () {
+                                            callback([
+                                                {
+                                                    close() {
+                                                        return undefined;
+                                                    }
                                                 }
-                                            }
-                                        ]);
-                                    }, 10);
+                                            ]);
+                                        }, 10);
 
-                                    const output = {};
-                                    output.catch = function (errorCB) {
-                                        assert.isFunction(errorCB);
-                                    };
+                                        const output = {};
+                                        output.catch = function (errorCB) {
+                                            assert.isFunction(errorCB);
+                                        };
 
-                                    return output;
-                                }
-                            };
+                                        return output;
+                                    }
+                                };
+                            }
                         }
-                    }
-                }, function onShow(error, hide) {
-                    validShowValidation(error, hide);
+                    },
+                    function onShow(error, hide) {
+                        validShowValidation(error, hide);
 
-                    done();
-                });
+                        done();
+                    }
+                );
             });
 
             it('serviceWorkerRegistration with tag', function (done) {
@@ -414,60 +449,64 @@ describe('simple-web-notification', function () {
                     assert.equal(options.tag, '123');
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    icon: 'my-icon.ico',
-                    tag: '123',
-                    serviceWorkerRegistration: {
-                        showNotification(title, options) {
-                            assert.equal(title, 'Example Notification');
-                            assert.equal(options.body, 'Notification Text...');
-                            assert.equal(options.icon, 'my-icon.ico');
-                            assert.equal(options.tag, '123');
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        icon: 'my-icon.ico',
+                        tag: '123',
+                        serviceWorkerRegistration: {
+                            showNotification(title, options) {
+                                assert.equal(title, 'Example Notification');
+                                assert.equal(options.body, 'Notification Text...');
+                                assert.equal(options.icon, 'my-icon.ico');
+                                assert.equal(options.tag, '123');
 
-                            return {
-                                then(callback) {
-                                    setTimeout(callback, 10);
+                                return {
+                                    then(callback) {
+                                        setTimeout(callback, 10);
 
-                                    const output = {};
-                                    output.catch = function () {
-                                        return undefined;
-                                    };
+                                        const output = {};
+                                        output.catch = function () {
+                                            return undefined;
+                                        };
 
-                                    return output;
-                                }
-                            };
-                        },
-                        getNotifications(options) {
-                            assert.equal(options.tag, '123');
+                                        return output;
+                                    }
+                                };
+                            },
+                            getNotifications(options) {
+                                assert.equal(options.tag, '123');
 
-                            return {
-                                then(callback) {
-                                    setTimeout(function () {
-                                        callback([
-                                            {
-                                                close() {
-                                                    return undefined;
+                                return {
+                                    then(callback) {
+                                        setTimeout(function () {
+                                            callback([
+                                                {
+                                                    close() {
+                                                        return undefined;
+                                                    }
                                                 }
-                                            }
-                                        ]);
-                                    }, 10);
+                                            ]);
+                                        }, 10);
 
-                                    const output = {};
-                                    output.catch = function (errorCB) {
-                                        assert.isFunction(errorCB);
-                                    };
+                                        const output = {};
+                                        output.catch = function (errorCB) {
+                                            assert.isFunction(errorCB);
+                                        };
 
-                                    return output;
-                                }
-                            };
+                                        return output;
+                                    }
+                                };
+                            }
                         }
-                    }
-                }, function onShow(error, hide) {
-                    validShowValidation(error, hide);
+                    },
+                    function onShow(error, hide) {
+                        validShowValidation(error, hide);
 
-                    done();
-                });
+                        done();
+                    }
+                );
             });
 
             it('serviceWorkerRegistration no notifications', function (done) {
@@ -477,51 +516,55 @@ describe('simple-web-notification', function () {
                     assert.isDefined(options);
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    serviceWorkerRegistration: {
-                        showNotification(title, options) {
-                            assert.equal(title, 'Example Notification');
-                            assert.isDefined(options);
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        serviceWorkerRegistration: {
+                            showNotification(title, options) {
+                                assert.equal(title, 'Example Notification');
+                                assert.isDefined(options);
 
-                            return {
-                                then(callback) {
-                                    setTimeout(callback, 10);
+                                return {
+                                    then(callback) {
+                                        setTimeout(callback, 10);
 
-                                    const output = {};
-                                    output.catch = function () {
-                                        return undefined;
-                                    };
+                                        const output = {};
+                                        output.catch = function () {
+                                            return undefined;
+                                        };
 
-                                    return output;
-                                }
-                            };
-                        },
-                        getNotifications(options) {
-                            assert.isDefined(options.tag);
+                                        return output;
+                                    }
+                                };
+                            },
+                            getNotifications(options) {
+                                assert.isDefined(options.tag);
 
-                            return {
-                                then(callback) {
-                                    setTimeout(function () {
-                                        callback([]);
-                                    }, 10);
+                                return {
+                                    then(callback) {
+                                        setTimeout(function () {
+                                            callback([]);
+                                        }, 10);
 
-                                    const output = {};
-                                    output.catch = function (errorCB) {
-                                        assert.isFunction(errorCB);
-                                    };
+                                        const output = {};
+                                        output.catch = function (errorCB) {
+                                            assert.isFunction(errorCB);
+                                        };
 
-                                    return output;
-                                }
-                            };
+                                        return output;
+                                    }
+                                };
+                            }
                         }
-                    }
-                }, function onShow(error, hide) {
-                    assert.isDefined(error);
-                    assert.isUndefined(hide);
+                    },
+                    function onShow(error, hide) {
+                        assert.isDefined(error);
+                        assert.isUndefined(hide);
 
-                    done();
-                });
+                        done();
+                    }
+                );
             });
 
             it('serviceWorkerRegistration show catch', function (done) {
@@ -531,36 +574,40 @@ describe('simple-web-notification', function () {
                     assert.isDefined(options);
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    serviceWorkerRegistration: {
-                        showNotification(title, options) {
-                            assert.equal(title, 'Example Notification');
-                            assert.isDefined(options);
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        serviceWorkerRegistration: {
+                            showNotification(title, options) {
+                                assert.equal(title, 'Example Notification');
+                                assert.isDefined(options);
 
-                            return {
-                                then(validCB) {
-                                    assert.isFunction(validCB);
+                                return {
+                                    then(validCB) {
+                                        assert.isFunction(validCB);
 
-                                    const output = {};
-                                    output.catch = function (errorCB) {
-                                        setTimeout(function () {
-                                            errorCB(new Error('test'));
-                                        }, 10);
-                                    };
+                                        const output = {};
+                                        output.catch = function (errorCB) {
+                                            setTimeout(function () {
+                                                errorCB(new Error('test'));
+                                            }, 10);
+                                        };
 
-                                    return output;
-                                }
-                            };
+                                        return output;
+                                    }
+                                };
+                            }
                         }
-                    }
-                }, function onShow(error, hide) {
-                    assert.isDefined(error);
-                    assert.equal(error.message, 'test');
-                    assert.isUndefined(hide);
+                    },
+                    function onShow(error, hide) {
+                        assert.isDefined(error);
+                        assert.equal(error.message, 'test');
+                        assert.isUndefined(hide);
 
-                    done();
-                });
+                        done();
+                    }
+                );
             });
 
             it('serviceWorkerRegistration get notifications catch', function (done) {
@@ -570,52 +617,56 @@ describe('simple-web-notification', function () {
                     assert.isDefined(options);
                 });
 
-                window.webNotification.showNotification('Example Notification', {
-                    body: 'Notification Text...',
-                    serviceWorkerRegistration: {
-                        showNotification(title, options) {
-                            assert.equal(title, 'Example Notification');
-                            assert.isDefined(options);
+                window.webNotification.showNotification(
+                    'Example Notification',
+                    {
+                        body: 'Notification Text...',
+                        serviceWorkerRegistration: {
+                            showNotification(title, options) {
+                                assert.equal(title, 'Example Notification');
+                                assert.isDefined(options);
 
-                            return {
-                                then(callback) {
-                                    setTimeout(callback, 10);
+                                return {
+                                    then(callback) {
+                                        setTimeout(callback, 10);
 
-                                    const output = {};
-                                    output.catch = function () {
-                                        return undefined;
-                                    };
+                                        const output = {};
+                                        output.catch = function () {
+                                            return undefined;
+                                        };
 
-                                    return output;
-                                }
-                            };
-                        },
-                        getNotifications(options) {
-                            assert.isDefined(options.tag);
+                                        return output;
+                                    }
+                                };
+                            },
+                            getNotifications(options) {
+                                assert.isDefined(options.tag);
 
-                            return {
-                                then(validCB) {
-                                    assert.isFunction(validCB);
+                                return {
+                                    then(validCB) {
+                                        assert.isFunction(validCB);
 
-                                    const output = {};
-                                    output.catch = function (errorCB) {
-                                        setTimeout(function () {
-                                            errorCB(new Error('test'));
-                                        }, 10);
-                                    };
+                                        const output = {};
+                                        output.catch = function (errorCB) {
+                                            setTimeout(function () {
+                                                errorCB(new Error('test'));
+                                            }, 10);
+                                        };
 
-                                    return output;
-                                }
-                            };
+                                        return output;
+                                    }
+                                };
+                            }
                         }
-                    }
-                }, function onShow(error, hide) {
-                    assert.isDefined(error);
-                    assert.equal(error.message, 'test');
-                    assert.isUndefined(hide);
+                    },
+                    function onShow(error, hide) {
+                        assert.isDefined(error);
+                        assert.equal(error.message, 'test');
+                        assert.isUndefined(hide);
 
-                    done();
-                });
+                        done();
+                    }
+                );
             });
         });
 

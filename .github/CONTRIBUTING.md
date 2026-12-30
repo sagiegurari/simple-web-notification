@@ -21,6 +21,19 @@ You can run the following command locally to ensure the build will pass:
 npm test
 ````
 
+Install dependencies with `npm ci`, then install the test browser with
+`npx playwright install --with-deps chromium`. Use `npm run format` to
+format code and `npm run format:check` to check formatting without changes.
+
+The browser tests use Playwright with Mocha and Istanbul coverage reporting.
+Run `npm audit` after dependency changes to check the full development toolchain.
+
+Publishing requires configuring npm trusted publishing for this repository and
+`.github/workflows/publish.yml` on npmjs.com. The release tag or dispatch input
+must match the version already committed in `package.json`. Prereleases use the
+`next` npm dist-tag. JavaScript analysis runs through the CodeQL workflow.
+Coveralls and Snyk integrations must remain enabled in their respective services.
+
 * This library is using multiple code inspection tools to validate certain level of standards.<br>The configuration is part of the repository and you can set your favorite IDE using that configuration.<br>You can run the following command locally to ensure the code inspection passes:
 
 ````sh
