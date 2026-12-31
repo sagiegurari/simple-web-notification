@@ -685,8 +685,32 @@ describe('simple-web-notification', function () {
                 window.Notification.setNotAllowed();
                 window.webNotification.allowRequest = false;
 
+                const requestPermission = window.Notification.requestPermission;
+                let permissionRequested = false;
+                window.Notification.requestPermission = function () {
+                    permissionRequested = true;
+                    requestPermission.apply(this, arguments);
+                };
+
                 window.webNotification.showNotification('no allowRequest', {}, function onShow(error, hide) {
+                    window.Notification.requestPermission = requestPermission;
+                    assert.isFalse(permissionRequested);
                     errorValidation(error, hide, done);
+                });
+            });
+
+            it('allowed when automatic requests are disabled', function (done) {
+                assert.isTrue(window.webNotification.lib.MOCK_NOTIFY);
+                window.Notification.setAllowed(function (title, options) {
+                    assert.equal(title, 'no allowRequest');
+                    assert.deepEqual(options, {
+                        icon: '/favicon.ico'
+                    });
+                });
+                window.webNotification.allowRequest = false;
+
+                window.webNotification.showNotification('no allowRequest', {}, function onShow(error, hide) {
+                    validShowValidation(error, hide, done);
                 });
             });
         });

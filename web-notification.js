@@ -395,13 +395,17 @@
             const title = data.title;
             const options = data.options;
 
-            webNotification.requestPermission(function onRequestDone(granted) {
-                if (granted) {
-                    createAndDisplayNotification(title, options, callback);
-                } else {
-                    callback(new Error('Notifications are not enabled.'), null);
-                }
-            });
+            if (!webNotification.allowRequest && !isEnabled()) {
+                callback(new Error('Notifications are not enabled.'), null);
+            } else {
+                webNotification.requestPermission(function onRequestDone(granted) {
+                    if (granted) {
+                        createAndDisplayNotification(title, options, callback);
+                    } else {
+                        callback(new Error('Notifications are not enabled.'), null);
+                    }
+                });
+            }
         }
     };
 
