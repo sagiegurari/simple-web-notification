@@ -136,6 +136,7 @@ See [contributing guide](.github/CONTRIBUTING.md)
 
 | Date        | Version | Description |
 | ----------- | ------- | ----------- |
+| 2026-12-31  | v3.0.1  | Bug Fix: Honor disabled automatic permission requests (allowRequest=false) #29 (thanks @shenzhifeng666) |
 | 2026-12-30  | v3.0.0  | Drop Bower and older Node.js tooling support; modernize browser tests, CI and publishing. |
 | 2020-05-13  | v2.0.1  | Revert bower.json deletion but not use it in CI build |
 | 2020-05-11  | v2.0.0  | Migrate to github actions, upgrade minimal node version and remove bower |
