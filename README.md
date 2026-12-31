@@ -18,7 +18,7 @@
 ## Overview
 The simple-web-notification is a simplified web notifications API with automatic permissions support.
 
-This library requires no runtime dependencies. The browser must support the Notification API or have a polyfill available; notifications require a secure context, and service-worker notifications also require service worker support. Development and npm tooling support Node.js 20.19+, 22.13+, and 24+.
+This library requires no runtime dependencies. The browser must support the Notification API or have a polyfill available; notifications require a secure context, and service-worker notifications also require service worker support. Development and npm tooling support Node.js >=22 (LTS).
 
 See the [Notifications specification](https://notifications.spec.whatwg.org/) for more information.
 
